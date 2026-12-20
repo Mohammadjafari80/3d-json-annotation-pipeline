@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conditioning study · A–J</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:32px clamp(14px,3vw,60px) 64px;max-width:1800px;background:#f5f5f0;color:#142c31;font:15px/1.5 system-ui,sans-serif}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3.5vw,46px);letter-spacing:-.04em;line-height:1.2;margin:5px 0 20px}
+small,.kicker{font-weight:650;letter-spacing:.09em;text-transform:uppercase;font-size:11px;color:#527275}
+.hero{display:grid;grid-template-columns:minmax(280px,1.45fr) minmax(260px,1fr);background:#113639;color:#fff;overflow:hidden;border-radius:16px}
+.hero img{width:100%;height:100%;max-height:460px;object-fit:contain;display:block;background:#102b2f}
+aside{padding:clamp(16px,2.5vw,32px);align-self:center}aside p{font-size:clamp(16px,1.35vw,22px);margin:8px 0 20px}aside small{color:#a8dad0}
+button,summary,label{cursor:pointer}button{font:inherit;color:inherit;background:transparent;border:1px solid #92a9a7;border-radius:7px;padding:5px 11px}button:hover{background:#7bada72b}
+.bar,header,.tags{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar{margin:24px 0 14px;justify-content:space-between}
+.bar label{display:flex;align-items:center;gap:6px}input{accent-color:#0a7564}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+article,details{background:white;border-radius:12px;border:1px solid #dbe0dc;overflow:hidden}
+article{display:flex;flex-direction:column}header{padding:16px 14px 10px}h2{font-size:17px;letter-spacing:-.02em}
+b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:white;background:#126358}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,Consolas,monospace;margin:0;padding:14px;max-height:280px;overflow:auto;background:#f1f6f4}
+article>p{padding:14px;font-size:16px}footer{margin-top:auto;padding:12px 14px;display:flex;gap:6px;flex-wrap:wrap}footer button{font-size:12px}
+.stage{position:relative;background:#fff;cursor:zoom-in}.stage img{display:block;width:100%;height:auto}.stage img+img{position:absolute;inset:0}
+.bind{padding:6px 14px;display:flex;align-items:baseline;gap:8px;font-size:13px}i{width:11px;height:11px;border-radius:3px;flex:none;display:inline-block}
+details{margin-top:18px;padding:14px;overflow:auto}summary{font-weight:650}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid #dde3df}
+dialog{width:min(1300px,96vw);max-height:94vh;border:none;border-radius:12px;padding:14px}dialog::backdrop{background:#102629d9}dialog img{width:100%}dialog button{margin:0 0 10px;position:sticky;top:0;background:#fff;z-index:2}
+dialog pre{max-height:none}.muted{font-size:13px;color:#53716f}#note{color:#c0ded7;font-size:13px;margin:10px 0}
+@media(max-width:1120px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){.grid,.hero{grid-template-columns:1fr}body{padding-top:16px}}
+#ref{background-color:white;background-position:center;background-size:contain;background-repeat:no-repeat;cursor:zoom-in}
+#types label{padding:7px 12px 7px 8px;border:1px solid #b8cdc7;border-radius:9px;background:#fff;text-transform:capitalize;font-weight:600}
+#types label:has(:checked){background:#d5f2e8;border-color:#78b6a3}
+#types{margin:10px 0 16px}#types label span{font-size:12px;font-weight:400}
+.depth{display:inline-block;vertical-align:middle;background:linear-gradient(to right,#007db2,#a6d2e4);height:11px;width:78px;border-radius:6px}
+#types button{padding:7px 12px}#objects{margin-top:10px;max-height:135px;overflow:auto}#objects span{font-size:13px}
+@media(min-width:1121px){.grid>article:nth-child(n+9){grid-column:span 2}#overlayCards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<div class="kicker">Scene plan &nbsp; / &nbsp; Conditioning study</div>
+<h1>One scene, ten conditions</h1>
+<div class="tags" id="types"><strong>Geometry</strong></div>
+<section class="hero"><img id="ref" alt="Projection review"><aside><small>Shared prompt</small><p id="caption"></p>
+<div class="tags"><button id="toggle">Show original</button><button id="large">Enlarge</button></div>
+<div id="note"><span style="color:#52e5ff">Cyan</span> projected cuboids · <span style="color:#ffab65">Orange</span> observed boxes</div>
+<small id="stats"></small><div class="tags" id="objects"></div></aside></section>
+<details><summary>Scene complexity · analysis only</summary><pre id="complexity"></pre></details>
+<details id="audit"><summary id="summary"></summary>
+<p class="muted">IoU measures overlap of rectangular envelopes. Cropping and occlusion can reduce overlap. High overlap does not verify depth. Projected coordinates are unclipped after near-plane clipping.</p>
+<table><thead><tr><th>ID</th><th>Geometry</th><th>Projected box</th><th>Visible IoU</th><th>Amodal IoU</th><th>Review</th></tr></thead><tbody></tbody></table></details>
+<div class="bar"><h2>Generator inputs · clean layouts</h2><div class="tags"><label><input type="checkbox" id="overlay"> Show photo checks below</label><label>Ink <input aria-label="Layout opacity" id="opacity" type="range" min="10" max="100" value="68"></label></div></div>
+<p class="muted" id="depthKey" style="margin-bottom:12px"></p><div class="grid"></div>
+<p class="muted" style="margin-top:14px">The shared prompt accompanies every layout. The photo and inspection markers are excluded from downloads. Open an image to enlarge it.</p>
+<section id="checks" hidden><div class="bar"><h2>Photo overlays · inspection only</h2></div><div class="grid" id="overlayCards"></div></section>
+<dialog><button id="close">Close ×</button><div id="full"></div></dialog>
+<script>
+const data=/*DATA*/;
+const q=s=>document.querySelector(s), rep=data.report, titles=['Text only','Object descriptions','2D JSON','3D JSON','2D wireframe','3D wireframe','2D solid boxes','3D solid boxes','2D JSON + depth','3D solid · flat colour'];
+function node(tag,root,text){let el=document.createElement(tag);if(text!==undefined)el.textContent=text;root.append(el);return el}
+function btn(parent,t,f){let b=node('button',parent,t);b.onclick=f;return b}
+function modal(el){q('#full').replaceChildren(el.cloneNode(true));q('dialog').showModal()}
+q('#close').onclick=()=>q('dialog').close()
+if(data.photo)q('#ref').style.backgroundImage='url('+data.photo+')'
+q('#caption').textContent=data.payload.A
+q('#complexity').textContent=JSON.stringify(rep.scene_complexity,null,2)
+
+let original=false
+q('#toggle').hidden=!data.photo;q('#toggle').onclick=()=>{original=!original;q('#ref').src=original?data.photo:active.diagnostic;q('#toggle').textContent=original?'Show projection':'Show original';q('#note').style.visibility=original?'hidden':'visible'}
+q('#ref').onclick=q('#large').onclick=()=>modal(q('#ref'))
+q('#depthKey').innerHTML=(rep.depth_shading?'Near <span class="depth"></span> Far &nbsp; · &nbsp; '+(rep.mono_wire?'H':'F and H')+' use lighter tints for distance and receding surfaces. ':'Flat colours. ')+'Visible types apply to cards and downloads. The caption and full checks stay fixed.'
+q('#summary').textContent='Projection checks · '+rep.warnings.length+' review flags'
+for(let [id,r] of Object.entries(rep.objects)){
+ let tr=node('tr',q('tbody'));for(let val of [id,[r.geometry_type,r.scope].filter(Boolean).join(' / '),r.projected_box_2d?.map(Math.round).join(', '),r.visible_iou,r.amodal_iou,r.flags.join(', ')||'—'])node('td',tr,val??'—')
+}
+function download(name,href){let a=document.createElement('a');a.download=name;a.href=href;a.click()}
+function stage(parent,layer,review=false){
+ let s=node('div',parent);s.className='stage'
+ if(review)node('img',s).src=data.photo
+ node('img',s).src=layer;s.onclick=()=>modal(s)
+}
+function refresh(){
+ let over=q('#overlay').checked && data.photo
+ q('#checks').hidden=!over
+ for(let s of document.querySelectorAll('#checks .stage'))s.lastChild.style.opacity=q('#opacity').value/100
+ q('#opacity').disabled=!over
+}
+q('#overlay').disabled=!data.photo;q('#overlay').checked=data.overlay
+q('#overlay').onchange=q('#opacity').oninput=refresh
+let active
+function draw(){
+ const kinds=Array.from(document.querySelectorAll('#types input:checked'),c=>c.value)
+ active=data.views[kinds.join(',')]
+ const keep=o=>kinds.includes(rep.objects[o.id].geometry_type)
+ const selected=data.payload.B.objects.filter(keep)
+ q('#stats').textContent=selected.length+' objects · '+rep.box_source+' 2D · seed '+rep.seed+(rep.grid?' · grid on':' · grid off')
+ q('#objects').replaceChildren()
+ for(let o of selected.sort((a,b)=>rep.objects[a.id].center_z-rep.objects[b.id].center_z)){
+   let r=rep.objects[o.id],tag=node('span',q('#objects'))
+   node('i',tag).style.background=r.color
+   tag.append(' '+o.id+' '+o.label+' · '+r.geometry_type)
+   tag.title='Estimated centre depth '+r.center_z+' m'
+ }
+ q('#ref').src=original?data.photo:active.diagnostic
+ q('.grid').replaceChildren();q('#overlayCards').replaceChildren()
+ for(let [i,k] of Array.from('ABCDEFGHIJ').entries()){
+ let part=data.payload[k]
+ if(part.objects)part={...part,objects:part.objects.filter(keep)}
+ if(part.bindings)part={...part,bindings:part.bindings.filter(keep)}
+ let raw=typeof part==='string',s=raw?part:JSON.stringify(part,null,2)
+ let card=node('article',q('.grid')),head=node('header',card)
+ node('b',head,k);node('h2',head,titles[i])
+ if(active.layers[k]){
+  stage(card,active.layers[k])
+  if(data.photo){
+   let review=node('article',q('#overlayCards')),h=node('header',review)
+   node('b',h,k);node('h2',h,titles[i]);stage(review,active.layers[k],true)
+  }
+  if(part.bindings)for(let b of part.bindings){let line=node('div',card);line.className='bind';node('i',line).style.background=b.color;node('span',line,b.id+' · '+b.desc)}
+  else node('p',card,'+ caption and object descriptions').className='muted'
+ }else node(raw?'p':'pre',card,s)
+ let foot=node('footer',card)
+ btn(foot,raw?'View text':'View JSON',()=>{let pre=document.createElement('pre');pre.textContent=s;modal(pre)})
+ btn(foot,'Save input',()=>download(k+(raw?'.txt':'.json'),'data:text/plain;charset=utf-8,'+encodeURIComponent(raw?s:JSON.stringify(part))))
+ if(active.layers[k])btn(foot,'Save PNG',()=>{let img=card.querySelector('img:last-child'),c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;let ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0);download(k+'.png',c.toDataURL())})
+}
+refresh()
+}
+for(let k of data.kinds){
+ let l=node('label',q('#types')),c=node('input',l)
+ c.type='checkbox';c.value=k;c.checked=true
+ l.append(k+' ');node('span',l,rep.paired_ids.filter(id=>rep.objects[id].geometry_type===k).length)
+ c.onchange=()=>{if(!q('#types input:checked'))c.checked=true;draw()}
+}
+if(data.kinds.length>1)btn(q('#types'),'Show all',()=>{document.querySelectorAll('#types input').forEach(c=>c.checked=true);draw()})
+draw()
+</script></html>

@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Model inputs · E–J</title>
+<style>
+body{max-width:1320px;margin:0 auto;background:#eef2ef;color:#153437;font:16px/1.5 system-ui;padding:24px}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-.03em}h2{font-size:17px}
+header,footer{padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+small{color:#436966;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+article{background:white;border-radius:14px;overflow:hidden;border:1px solid #d2dfda;min-width:0}
+img{width:100%;display:block}button,a{cursor:pointer;padding:6px 11px;border-radius:7px;background:#f2f7f5;border:1px solid #b8cec7;color:#15433a;text-decoration:none;font:14px system-ui}
+b{background:#13594e;color:white;padding:3px 10px;border-radius:7px}
+pre{max-height:560px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;padding:0 18px}
+dialog{border:none;border-radius:14px;width:min(92vw,1300px)}dialog::backdrop{background:#152c33bd}
+@media(max-width:720px){main{grid-template-columns:1fr}body{padding:12px}}
+</style>
+<small>Conditioning study · E–H</small><h1>Layout inputs sent to the model</h1>
+<p id="caption"></p><main></main><dialog><button onclick="this.parentElement.close()">Close</button><img alt="Full resolution"></dialog>
+<script>
+const entries=/*INPUTS*/;
+const el=(tag,p,t)=>{let n=document.createElement(tag);p.append(n);if(t)n.textContent=t;return n}
+document.querySelector('#caption').textContent=JSON.parse(entries.E.text).caption
+for(let [k,item] of Object.entries(entries)){
+ let c=el('article',document.querySelector('main')),h=el('header',c)
+ el('b',h,k);el('h2',h,({E:'2D wireframe',F:'3D wireframe',G:'2D solid boxes',H:'3D solid boxes',I:'2D JSON + depth',J:'3D solid · flat colour'})[k])
+ if(item.png){
+ let img=el('img',c);img.src=item.png;img.alt=k;img.style.cursor='zoom-in'
+ img.onclick=()=>{document.querySelector('dialog img').src=item.png;document.querySelector('dialog').showModal()}
+ }
+ for(let binding of JSON.parse(item.text).bindings||[]){
+  let row=el('div',c);row.style.cssText='font-size:13px;padding:3px 18px'
+  let dot=el('span',row);dot.style.cssText='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px'
+  dot.style.background=binding.color;row.append(binding.id+ ' · ' +binding.desc)
+ }
+ let footer=el('footer',c),b=el('button',footer,'Show JSON')
+ if(item.png){let a=el('a',footer,'Save PNG')
+ a.download=k+'.png';a.href=item.png}
+ let link=el('a',footer,'Save '+item.ext.toUpperCase());link.download=k+'.'+item.ext;link.href='data:text/plain;charset=utf-8,'+encodeURIComponent(item.text)
+ let pre=el('pre',c,item.png?item.text:JSON.stringify(JSON.parse(item.text),null,2));pre.hidden=!!item.png;if(!item.png)b.hidden=true;b.onclick=()=>{pre.hidden=!pre.hidden;b.textContent=pre.hidden?'Show JSON':'Hide paired input'}
+}
+</script></html>
