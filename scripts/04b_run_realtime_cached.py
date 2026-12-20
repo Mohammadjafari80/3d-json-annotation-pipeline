@@ -128,7 +128,13 @@ def main() -> None:
     parser.add_argument("--annotations-dir", type=Path, default=REPO_ROOT / "outputs/annotations")
     parser.add_argument("--prompt", type=Path, default=REPO_ROOT / "prompts/system_prompt.md")
     parser.add_argument("--model", default="gpt-6.3-astra")
-    parser.add_argument("--reasoning", default="high", choices=["low", "medium", "high", "xhigh", "max"])
+    parser.add_argument(
+        "--reasoning",
+        default="hybrid",
+        choices=["hybrid", "low", "medium", "high", "xhigh", "max"],
+        help="'hybrid' uses 'high' for --high-categories (default: indoor) and 'medium' for others.",
+    )
+    parser.add_argument("--high-categories", nargs="+", default=["indoor"])
     parser.add_argument("--workers", type=int, default=5)
     parser.add_argument("--limit", type=int, default=0, help="0 = all records in manifest.")
     parser.add_argument("--enable-cache-prefix", action="store_true", help="Pad static prefix >=1024 tokens for prompt caching.")
@@ -152,6 +158,7 @@ def main() -> None:
         print("All manifest records already annotated.")
         return
 
+    high_cats = {c.lower() for c in args.high_categories}
     rows = []
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = [
@@ -163,7 +170,9 @@ def main() -> None:
                 args.annotations_dir,
                 instructions,
                 args.model,
-                args.reasoning,
+                ("high" if (rec.get("category") or "").lower() in high_cats else "medium")
+                if args.reasoning == "hybrid"
+                else args.reasoning,
                 args.cache_key if args.enable_cache_prefix else None,
             )
             for rec in pending

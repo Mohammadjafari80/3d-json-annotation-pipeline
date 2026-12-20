@@ -80,7 +80,18 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=REPO_ROOT / "outputs/batch_inputs")
     parser.add_argument("--prompt", type=Path, default=REPO_ROOT / "prompts/system_prompt.md")
     parser.add_argument("--model", default="gpt-6.3-astra")
-    parser.add_argument("--reasoning", default="high", choices=["low", "medium", "high", "xhigh", "max"])
+    parser.add_argument(
+        "--reasoning",
+        default="hybrid",
+        choices=["hybrid", "low", "medium", "high", "xhigh", "max"],
+        help="Reasoning effort. 'hybrid' uses 'high' for --high-categories (default: indoor) and 'medium' for all others (~$246 Batch for 5k).",
+    )
+    parser.add_argument(
+        "--high-categories",
+        nargs="+",
+        default=["indoor"],
+        help="Categories assigned 'high' reasoning when --reasoning hybrid is used.",
+    )
     parser.add_argument("--detail", default="high", choices=["low", "high", "auto"])
     parser.add_argument("--max-mb", type=float, default=150.0, help="Max MB per JSONL shard (<200MB OpenAI limit).")
     parser.add_argument("--max-lines", type=int, default=50000, help="Max lines per JSONL shard.")
@@ -121,18 +132,28 @@ def main() -> None:
         shard_paths.append(p)
         cur_file = open(p, "w", encoding="utf-8")
 
+    high_cats = {c.lower() for c in args.high_categories}
+    effort_counts: dict[str, int] = {}
+
     for rec in records:
         image_id = rec["image_id"]
         if args.skip_existing and (args.annotations_dir / f"{image_id}.json").exists():
             skipped += 1
             continue
 
+        if args.reasoning == "hybrid":
+            rec_cat = (rec.get("category") or "").lower()
+            effort = "high" if rec_cat in high_cats else "medium"
+        else:
+            effort = args.reasoning
+        effort_counts[effort] = effort_counts.get(effort, 0) + 1
+
         line = build_request_line(
             record=rec,
             images_dir=args.images_dir,
             instructions=instructions,
             model=args.model,
-            reasoning_effort=args.reasoning,
+            reasoning_effort=effort,
             detail=args.detail,
             cache_key=args.cache_key if args.enable_cache_prefix else None,
         )
@@ -150,7 +171,7 @@ def main() -> None:
 
     print(
         f"Wrote {total_written} requests across {len(shard_paths)} shard(s) in {args.out_dir} "
-        f"(skipped {skipped} already annotated)."
+        f"(skipped {skipped} already annotated; effort breakdown: {effort_counts})."
     )
     for p in shard_paths:
         print(f"  - {p.name}: {p.stat().st_size / (1024 * 1024):.2f} MB")

@@ -45,17 +45,17 @@ OpenAI's automatic prompt caching discounts repeated prefix tokens by **95%** (\
 
 ---
 
-## 5. Choosing Reasoning Effort (`medium` vs `high`)
+## 5. Choosing Reasoning Effort (`hybrid` vs `medium` vs `high`)
 
-Metered on 1024×1024 samples from `MohammadJafari01/minit2i-sft-5k` using `gpt-6.3-astra`:
+Category-weighted projections for `MohammadJafari01/minit2i-sft-5k` (5,000 images: `indoor` 1000, `people` 1000, `objects` 750, `urban` 750, `animals` 500, `vehicles` 400, `nature` 350, `graphics` 250) on `gpt-6.3-astra`:
 
-| Reasoning Effort | Mean Input | Mean Output (Reasoning) | Mean Cost (Std) | Mean Cost (Batch 50%) | 5,000 Images (Batch) |
-|---|---:|---:|---:|---:|---:|
-| `medium` | 2,199 | 1,347 (180) | \$0.0715 | \$0.0357 | **~\$179** |
-| `high` | 2,199 | 3,105 (1,779) | \$0.1418 | \$0.0709 | **~\$354** |
+| Mode | Mean / Image (Batch 50%) | 5,000 Images (Batch) | Notes |
+|---|---:|---:|---|
+| **`hybrid` (Default)** | **\$0.0493** | **~\$246** | `high` for `indoor` (1,000), `medium` for all other categories (4,000). Stays well under \$300 while boosting hardest 3D rooms. |
+| `medium` | \$0.0365 | ~\$182 | Lowest cost (~ \$118 under \$300). |
+| `high` | \$0.0742 | ~\$371 | Highest 1-pass 3D alignment across all categories, but exceeds \$300. |
 
-- Use **`high`** on Batch API if you want maximum 1-pass quality within a ~\$300–\$350 budget.
-- Use **`medium`** on Batch API if you want the lowest cost (~\$179) or want to reserve ~\$120 for a selective Pass-2 correction run.
+- Default in `02_build_batch_jsonl.py` is `--reasoning hybrid --high-categories indoor`.
 
 ---
 

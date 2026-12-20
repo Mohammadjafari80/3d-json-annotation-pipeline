@@ -51,8 +51,8 @@ Images are saved under `data/images/` and metadata under `data/manifest.jsonl`.
 ### 3. Annotate via OpenAI Batch API (Recommended — 50% Off)
 
 ```bash
-# 3a. Build <=150MB JSONL shards (1 independent request per image, high reasoning)
-python scripts/02_build_batch_jsonl.py --reasoning high
+# 3a. Build <=150MB JSONL shards (default: category-hybrid — 'high' for indoor, 'medium' for all other categories)
+python scripts/02_build_batch_jsonl.py --reasoning hybrid
 
 # 3b. Upload shards, create /v1/responses Batch jobs, and poll until complete
 python scripts/03_submit_and_poll_batch.py --poll
@@ -61,7 +61,7 @@ python scripts/03_submit_and_poll_batch.py --poll
 python scripts/04_parse_batch_outputs.py
 ```
 
-*(For quick small tests of 5–20 images without waiting on the 24h Batch queue, use `scripts/04b_run_realtime_cached.py --reasoning high --workers 5`.)*
+*(Customize which categories get `high` reasoning with `--high-categories indoor urban`, or force a uniform level with `--reasoning medium` / `--reasoning high`. For quick small tests of 5–20 images without waiting on the 24h Batch queue, use `scripts/04b_run_realtime_cached.py --reasoning hybrid --workers 5`.)*
 
 ### 4. Generate Any Conditioning Type (A–J) On Demand
 
@@ -110,12 +110,17 @@ print(result["conditions"])  # {"A": [...], "C": [...], "F": [...], "H": [...]}
 | **I** | `I.json` | C + explicit centre depth (`depth_z_m`) |
 | **J** | `J.json` + `J.png` | H with depth tint disabled (isolates depth shading) |
 
-## Cost Reference (`gpt-6.3-astra`, 1024×1024 images)
+## Cost Reference (`gpt-6.3-astra`, 1024×1024, Category-Weighted for `minit2i-sft-5k`)
 
-| Mode | Mean / Image (Std) | Mean / Image (Batch 50%) | 5,000 Images (Batch) |
-|---|---:|---:|---:|
-| 1-pass `medium` | \$0.0715 | \$0.0357 | **~\$179** |
-| 1-pass `high` | \$0.1418 | \$0.0709 | **~\$354** |
+Weighted by the exact `minit2i-sft-5k` category quotas (`indoor` 1000, `people` 1000, `objects` 750, `urban` 750, `animals` 500, `vehicles` 400, `nature` 350, `graphics` 250):
+
+| Mode | Reasoning Assignment | Mean / Image (Batch 50%) | Projected 5,000 Images (Batch) |
+|---|---|---:|---:|
+| **Category-Hybrid (Default)** | `high` on `indoor` (1,000), `medium` on rest (4,000) | **\$0.0493** | **~\$246** |
+| Uniform `medium` | `medium` on all 5,000 | \$0.0365 | ~\$182 |
+| Uniform `high` | `high` on all 5,000 | \$0.0742 | ~\$371 |
+
+> **Why Category-Hybrid?** Complex indoor rooms benefit most from `high` reasoning (+0.15 3D→2D IoU, 12 → 1 geometric errors in pilot tests), while keeping total 5,000-image Batch spend comfortably under \$300 (~\$54 safety margin).
 
 ## Sharing & Reusing Annotations
 
